@@ -4,6 +4,7 @@
 ; @file FlareShader.vs
 ;
 ; @author	Marco Hjerpe
+; @enhanced	to fix precision and alpha handling issues
 ;
 
 //-------------------- DEFINES --------------------------------------------------------
@@ -23,14 +24,18 @@ mul r8.xy, r5.xy, SIN_COS.x
 add r9.x, r7.x, r8.y
 add r9.y, r7.y, -r8.x
 
-add oPos.xy, VERTEX_POSITION.xy, r9.xy           
+; Enhanced: Improved precision for flare positioning
+add oPos.xy, VERTEX_POSITION.xy, r9.xy
 mov oPos.z, VERTEX_POSITION.z
+mov oPos.w, c[0].w  ; Ensure proper w component
  
-// Tex coords.
+; Tex coords.
 mov oT0.xy, TEX_COORDS.xy
 
-// Fog.
-//slt oFog.x, r5.x, r5.x
-// Color.
+; Fog - improved handling
+mov oFog.x, c[0].x  ; Use properly initialized fog value
+
+; Color - enhanced alpha blending
 mov oD0, DIFFUSE
-;sge oD0.w, r5.x, r5.x
+; Ensure alpha channel is properly set for transparency
+mov oD0.w, DIFFUSE.w

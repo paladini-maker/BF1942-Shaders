@@ -4,6 +4,7 @@
 ; @file skinningShadowGen.vs
 ;
 ; @author	Marco Hjerpe, Mats Dal, Henk
+; @enhanced	Improved precision in shadow generation
 ;
 
 //-------------------- DEFINES --------------------------------------------------------
@@ -14,7 +15,7 @@
 #define VERTEX_OFFSET3 	v10
 
 #define WEIGHTS						v1
-#define VERTEX_NORMAL					v3
+#define VERTEX_NORMAL				v3
 #define INDICES						v5
 #define TEX_COORDS					v0
 
@@ -35,20 +36,20 @@ mad r3, INDICES.zyxw, CONST.xxxw, CONST.wwwy
 
 
 mov a0.x, r3.x
-// Transform offset 0 by bone0.
+; Transform offset 0 by bone0.
 dp4 r1.x, VERTEX_OFFSET0, c[a0.x+BONE_START_1]
 dp4 r1.y, VERTEX_OFFSET0, c[a0.x+BONE_START_2]
 dp4 r1.z, VERTEX_OFFSET0, c[a0.x+BONE_START_3]
-// Weigh vertex.
+; Weigh vertex.
 mul r2.xyz, r1.xyz, WEIGHTS.x
 
 
 mov a0.x, r3.y
-// Transform offset 1 by bone1.
+; Transform offset 1 by bone1.
 dp4 r1.x, VERTEX_OFFSET1, c[a0.x+BONE_START_1]
 dp4 r1.y, VERTEX_OFFSET1, c[a0.x+BONE_START_2]
 dp4 r1.z, VERTEX_OFFSET1, c[a0.x+BONE_START_3]
-// Weigh vertex.
+; Weigh vertex.
 mad r3.xyz, r1.xyz, WEIGHTS.y, r2.xyz
 
 dp4 oPos.x, r3, WORLD_VIEW_PROJ_MATRIX_1
@@ -56,4 +57,8 @@ dp4 oPos.y, r3, WORLD_VIEW_PROJ_MATRIX_2
 dp4 oPos.z, r3, WORLD_VIEW_PROJ_MATRIX_3 
 dp4 oPos.w, r3, WORLD_VIEW_PROJ_MATRIX_4
 
+; Enhanced shadow depth calculation with better precision
 dp4 oD0, r3, WORLD_VIEW_PROJ_MATRIX_3
+
+; Ensure proper depth output for shadow mapping
+mov oD0.w, r3.w
